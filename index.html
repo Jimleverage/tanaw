@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tanaw: trips to see animals where they live</title>
+<meta name="description" content="Turn the Earth, pick the animals you want to meet, and see the best month to go. 32 animals, small trips of six, one guide who lives there.">
+<meta name="theme-color" content="#070b14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070b14'/%3E%3Cpath d='M2 16Q16 1 30 16 16 31 2 16z' fill='%237cc4f2'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23070b14'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/caslon-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="a/earth.webp" as="image">
+<link rel="preload" href="a/atlas.webp" as="image" media="(min-width:1000px)">
+<link rel="preload" href="a/atlas-m.webp" as="image" media="(max-width:999px)">
+<link rel="stylesheet" href="style.css">
+<script>
+/* the opening film plays once per visit, and never for people who asked for less motion or less data */
+(function(){var c=navigator.connection||{};try{if(!sessionStorage.tanawSeen&&!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!c.saveData)document.documentElement.className='intro'}catch(e){}})();
+</script>
+<script src="data.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#plan">Skip to my trip</a>
+
+<header id="top">
+  <a class="logo" href="#hero" aria-label="Tanaw, back to the globe">Tanaw</a>
+  <nav aria-label="Main">
+    <a href="#day">A day out</a>
+    <a href="#cost">What it costs</a>
+  </nav>
+  <a class="mine" href="#plan">My trip <b id="n">0</b></a>
+</header>
+
+<main id="main">
+<section id="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="say">
+    <h1>See it where it really lives</h1>
+    <p>32 animals, each on the place it calls home. Turn the Earth, pick the ones you want to meet, and we plan the trip around them.</p>
+    <div class="go"><button class="btn" id="first" type="button">Start in the Philippines</button><span class="hint" id="hint">Drag the globe, or tap an animal</span></div>
+  </div>
+  <ul class="sr" id="all" aria-label="All 32 animals, going east"></ul>
+</section>
+
+<section id="day" aria-labelledby="dayH">
+  <div class="stage">
+    <div class="eyes" id="eyes"></div>
+    <div class="daytext">
+      <h2 id="dayH">One day in Etosha, in July</h2>
+      <p class="clock" id="clock" aria-hidden="true">06:45</p>
+      <div id="moments"></div>
+    </div>
+  </div>
+</section>
+
+<section id="cost">
+  <div class="sea"><img src="a/whaleshark.webp" srcset="a/whaleshark-m.webp 900w, a/whaleshark.webp 1600w" sizes="(max-width:999px) 100vw, 76vw" alt="A whale shark swimming with its mouth wide open" width="1600" height="1073" loading="lazy"></div>
+  <div class="top"><h2>What you pay for</h2><p>Six people, one guide who lives there, and enough days to wait for the animal.</p></div>
+  <div class="pay">
+    <div class="in">
+      <p><b>Included:</b> the guide, rooms, meals, park fees, permits, and every ride after you land.</p>
+      <p><b>Not included:</b> flights, visas, travel insurance and your camera.</p>
+      <p><b>To hold a place:</b> 20 percent. You get it back in full if you cancel 60 days before.</p>
+    </div>
+    <div class="wont">
+      <h3>What we will not do</h3>
+      <ul>
+        <li>Feed or bait an animal so it comes closer.</li>
+        <li>Play a call to bring a bird out.</li>
+        <li>Visit a place that keeps wild animals in cages.</li>
+        <li>Promise you a sighting. They are wild.</li>
+      </ul>
+    </div>
+    <div class="faq">
+      <h3>People often ask</h3>
+      <details><summary>What if we never see it?</summary><p>It happens. If your main animal does not show on any day, you come back on the same trip within two years and pay only for rooms and meals.</p></details>
+      <details><summary>Do I need a good camera?</summary><p>No. A phone is fine for elephants and horses. For owls and eagles we lend one long lens per trip, and people take turns.</p></details>
+      <details><summary>How fit do I have to be?</summary><p>Most trips are slow, with a lot of sitting. Zambia, Sumatra and Rwanda are on foot, two to five hours a day. We tell you before you book.</p></details>
+      <details><summary>Can I bring my child?</summary><p>From age 12 on most trips. The ladybird morning is for any age.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="ask">
+  <aside id="plan" aria-labelledby="planH" tabindex="-1">
+    <h3 id="planH">Your trip</h3>
+    <div id="planBody" aria-live="polite"></div>
+  </aside>
+  <div class="askin">
+    <form id="form" novalidate>
+      <h2>Send us your list</h2>
+      <p class="chosen" id="chosen"></p>
+      <div class="two">
+        <p><label for="fMonth">Month</label><select id="fMonth" name="month"></select></p>
+        <div class="grp" role="group" aria-labelledby="ppl"><span class="lab" id="ppl">People</span><div class="step"><button type="button" id="less" aria-label="One less">&minus;</button><output id="count" aria-live="polite">2</output><button type="button" id="more" aria-label="One more">+</button></div></div>
+      </div>
+      <p><label for="fName">Your name</label><input id="fName" name="name" autocomplete="name"><span class="err" id="eName"></span></p>
+      <p><label for="fMail">Email</label><input id="fMail" name="email" type="email" autocomplete="email"><span class="err" id="eMail"></span></p>
+      <p><label for="fTel">Mobile number, if you want a call</label><input id="fTel" name="tel" type="tel" autocomplete="tel"><span class="err" id="eTel"></span></p>
+      <label class="tick"><input type="checkbox" id="fText"><span>You can text me about this trip.</span></label>
+      <button class="btn" type="submit">Get my trip plan</button>
+      <p class="small">This is a sample page. Nothing you type leaves it.</p>
+    </form>
+    <div id="thanks" hidden>
+      <h2 id="thH" tabindex="-1">We have your list</h2>
+      <p id="thP"></p>
+      <h3>What a real follow-up would do next</h3>
+      <ol id="thL"></ol>
+      <button class="btn line" id="again" type="button">Start a new list</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>“Tanaw” is Tagalog for a view, or for seeing something from far away. Tanaw is a made-up company. This is a sample funnel by Jimuel Pararuan, and the prices are examples.</p>
+  <p>Built from the idea of the free MotionSites template “Vale”. Seventeen of the animal pictures and the opening film are its AI-made pictures. The other fifteen are real photos, listed below. The globe, the trip planner, the design and the words are new. Day, night and the stars follow the real sky.</p>
+  <details>
+    <summary>Photo and map credits</summary>
+    <ul>
+      <li>Philippine tarsier: <a href="https://www.inaturalist.org/observations/202938164" rel="noopener">Zoltán Stekkelpak</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener license">CC0</a></li>
+      <li>Philippine eagle: <a href="https://commons.wikimedia.org/wiki/File:PH_Eagle_PamarayegIII.jpg" rel="noopener">Olympus Gene Tibubos</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a></li>
+      <li>Whale shark: <a href="https://www.inaturalist.org/observations/134590116" rel="noopener">Daniel Benák</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a></li>
+      <li>Giant panda: <a href="https://www.inaturalist.org/photos/351209016" rel="noopener">James Eaton</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener license">CC0</a></li>
+      <li>Snow leopard: <a href="https://www.inaturalist.org/observations/53295937" rel="noopener">Luca Napelo</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a>, taken in captivity</li>
+      <li>Bornean orangutan: <a href="https://www.inaturalist.org/observations/220629297" rel="noopener">Justin Philbois</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener license">CC0</a></li>
+      <li>Red kangaroo: <a href="https://www.inaturalist.org/observations/17399455" rel="noopener">Rolf Lawrenz</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a></li>
+      <li>King penguin: <a href="https://www.inaturalist.org/observations/1577083" rel="noopener">John Barkla</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a></li>
+      <li>Polar bear: <a href="https://www.inaturalist.org/observations/179552115" rel="noopener">steve b</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener license">CC0</a></li>
+      <li>Jaguar: <a href="https://www.inaturalist.org/observations/68854837" rel="noopener">Mark Bolnik</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a></li>
+      <li>Vicuña: <a href="https://www.inaturalist.org/observations/250945642" rel="noopener">Slunky</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a></li>
+      <li>Wood bison: <a href="https://www.inaturalist.org/observations/256939430" rel="noopener">Arthur Whiting</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a></li>
+      <li>Mountain gorilla: <a href="https://www.inaturalist.org/observations/333743125" rel="noopener">Romain Boisseau</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">CC BY-SA 4.0</a></li>
+      <li>Ring-tailed lemur: <a href="https://www.inaturalist.org/observations/1707124" rel="noopener">Rafael Medina</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a></li>
+      <li>Atlantic puffin: <a href="https://www.inaturalist.org/observations/114739787" rel="noopener">Julia Moning</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a></li>
+      <li>Earth maps: <a href="https://www.solarsystemscope.com/textures/" rel="noopener">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a></li>
+      <li>Milky Way: NASA’s Scientific Visualization Studio, <a href="https://svs.gsfc.nasa.gov/4851" rel="noopener">Deep Star Maps 2020</a></li>
+      <li>Star list: <a href="https://github.com/ofrohn/d3-celestial" rel="noopener">d3-celestial</a> by Olaf Frohn, BSD licence</li>
+      <li>Borders: <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a>, public domain</li>
+    </ul>
+    <p>Photos were cropped to fit, and the Earth maps were recoloured.</p>
+  </details>
+</footer>
+
+<div id="globe" tabindex="-1"><canvas id="gl" role="img" aria-label="The Earth with 32 animal photos, each on the place where the animal lives. Use the list of animals to open one with the keyboard."></canvas><div class="tip" id="tip" hidden><b></b><span></span></div></div>
+
+<div id="view" role="dialog" aria-modal="true" aria-labelledby="vN" hidden>
+  <button class="back" id="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>Back to the globe</button>
+  <div class="shotbox" id="box"><canvas id="big" role="img"></canvas><img id="vImg" alt=""></div>
+  <div class="info">
+    <div class="spot" id="spot" aria-hidden="true"></div>
+    <div class="who"><h2 id="vN" tabindex="-1"></h2><p id="vP"></p></div>
+    <p class="live" id="vNow"></p>
+    <p class="note" id="vT"></p>
+    <p class="when" id="vM"></p>
+    <div class="acts"><button class="btn" id="vAdd" type="button"></button><button class="btn line" id="toTrip" type="button" hidden></button></div>
+    <p class="nof" id="vC"></p>
+  </div>
+  <div class="steps">
+    <button id="prev" type="button" aria-label="Previous animal" aria-describedby="pn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="th"></span><b id="pn"></b></button>
+    <button id="next" type="button" aria-label="Next animal" aria-describedby="nn"><b id="nn"></b><span class="th"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+</body>
+</html>
